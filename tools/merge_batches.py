@@ -25,3 +25,14 @@ for f in sorted(WORK.glob("batch_*_tr.json")):
             tr_all[key] = text
 TR_JSON.write_text(json.dumps(tr_all, ensure_ascii=False, indent=1), encoding="utf-8")
 print(f"toplam çeviri: {len(tr_all)} (yeni: {added}) -> {TR_JSON}")
+
+# Record which English text every translation now matches, so the next game update can
+# detect re-worded strings (tools/prep_batches.py). Only short hashes are stored, no game text.
+import hashlib  # noqa: E402
+EN_JSON = ROOT / "data" / "strings_en.json"
+HASHES = ROOT / "data" / "strings_src_hash.json"
+en_all = json.loads(EN_JSON.read_text(encoding="utf-8"))
+hashes = {f"{t}::{e['key']}": hashlib.sha1(e["en"].encode("utf-8")).hexdigest()[:12]
+          for t, entries in en_all.items() for e in entries.values() if f"{t}::{e['key']}" in tr_all}
+HASHES.write_text(json.dumps(hashes, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
+print(f"parmak izi kaydedildi: {len(hashes)} metin -> {HASHES}")

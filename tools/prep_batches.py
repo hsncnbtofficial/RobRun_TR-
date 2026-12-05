@@ -13,16 +13,26 @@ ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "work"
 BATCH = 150
 
+import hashlib
+
 en = json.loads((ROOT / "data" / "strings_en.json").read_text(encoding="utf-8"))
 tr = json.loads((ROOT / "data" / "strings_tr.json").read_text(encoding="utf-8"))
+# fingerprints of the English text each translation was made from (no game text is stored)
+HASHES = ROOT / "data" / "strings_src_hash.json"
+src_hash = json.loads(HASHES.read_text(encoding="utf-8")) if HASHES.exists() else {}
+fingerprint = lambda s: hashlib.sha1(s.encode("utf-8")).hexdigest()[:12]
 
 units = OrderedDict()           # english text -> list of keys
+changed = 0
 for table, entries in en.items():
     for _, e in entries.items():
         key = f"{table}::{e['key']}"
         if key in tr:
-            continue
+            if key not in src_hash or src_hash[key] == fingerprint(e["en"]):
+                continue
+            changed += 1        # English changed since it was translated -> translate again
         units.setdefault(e["en"], []).append(key)
+print(f"İngilizcesi değişen çeviri: {changed}" + ("" if src_hash else " (parmak izi dosyası yok, kontrol edilemedi)"))
 
 WORK.mkdir(exist_ok=True)
 texts = list(units)
