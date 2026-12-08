@@ -328,12 +328,22 @@ async function refreshStatus(){
   if (!s.game){ $("#st-title").textContent = "Oyun bulunamadı"; $("#st-sub").textContent = "Rob Run Steam üzerinden kurulu olmalı.";
     pill.innerHTML = `<span class="pill bad">Bulunamadı</span>`; return; }
   $("#st-sub").textContent = s.game;
-  if (s.installed){ $("#st-title").textContent = "Türkçe yama kurulu"; pill.innerHTML = `<span class="pill ok">Aktif</span>`; }
+  const unsupported = !!s.unsupported;
+  ["#b-install-launch","#b-install"].forEach(id => { $(id).disabled = unsupported; $(id).title = unsupported ? "Bu oyun sürümünde kurulum yapılamıyor" : ""; });
+  if (unsupported){
+    $("#st-title").textContent = "Bu oyun sürümü desteklenmiyor";
+    pill.innerHTML = `<span class="pill bad">Desteklenmiyor</span>`;
+    if ($("#log").textContent.trim() === "Hazır.") $("#log").textContent = s.message || "";
+  }
+  else if (s.installed){ $("#st-title").textContent = "Türkçe yama kurulu"; pill.innerHTML = `<span class="pill ok">Aktif</span>`; }
   else if (s.outdated){ $("#st-title").textContent = "Oyun güncellenmiş"; pill.innerHTML = `<span class="pill warn">Yeniden kur</span>`; }
   else { $("#st-title").textContent = "Yama kurulu değil"; pill.innerHTML = `<span class="pill">Kurulu değil</span>`; }
   $("#ver").innerHTML = `Sürüm ${esc(s.version)}<br>Oyun klasörü değiştirilmez.<br>Kurulum AppData önbelleğine yapılır.`;
 }
-function setBusy(b){ ["#b-install-launch","#b-install","#b-uninstall"].forEach(id => $(id).disabled = b); }
+function setBusy(b){
+  ["#b-install-launch","#b-install","#b-uninstall"].forEach(id => $(id).disabled = b);
+  if (!b) refreshStatus();                       // re-applies the "unsupported" lock on install buttons
+}
 async function follow(){
   setBusy(true);
   const tick = async () => {

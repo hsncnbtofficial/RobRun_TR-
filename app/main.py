@@ -25,7 +25,7 @@ import live  # noqa: E402
 from common import (CACHE_DIR, DATA_DIR, FONT_BUNDLE, MANIFEST, OUT_DIR, STEAM_APPID, USER_DIR,  # noqa: E402
                     bundle_dir, find_game_dir, load_json, save_json)
 
-APP_VERSION = "1.3.2"
+APP_VERSION = "1.3.3"
 UI = ROOT / "app" / "ui" / "index.html"
 STATE = USER_DIR / "state.json"
 FONT_SRC_MD5 = OUT_DIR / "fonts_tr.src.md5"
@@ -104,6 +104,9 @@ class Api:
         except SystemExit:
             return {"game": None, "installed": False, "version": APP_VERSION}
         manifest = load_json(MANIFEST, None)
+        if not install.supports_cache(game):
+            return {"game": str(game), "installed": False, "unsupported": True,
+                    "message": install.UNSUPPORTED_MSG, "version": APP_VERSION}
         current = install.current_catalog(game)[0]
         installed = bool(manifest) and manifest.get("catalog") == current
         return {"game": str(game), "installed": installed, "outdated": bool(manifest) and not installed,
@@ -112,6 +115,7 @@ class Api:
     def install(self, guide_hints=True, launch=False):
         def job():
             game = find_game_dir()
+            install.current_catalog(game)            # stops here with a clear message on unsupported builds
             OUT_DIR.mkdir(parents=True, exist_ok=True)
             src = md5(bundle_dir(game) / FONT_BUNDLE)
             cached = FONT_SRC_MD5.read_text() if FONT_SRC_MD5.exists() else ""

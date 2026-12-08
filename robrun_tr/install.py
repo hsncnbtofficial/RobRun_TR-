@@ -23,11 +23,32 @@ RUNTIME_PREFIX = "{UnityEngine.AddressableAssets.Addressables.RuntimePath}\\" + 
 CACHE_PREFIX = "{UnityEngine.Application.persistentDataPath}/com.unity.addressables/"
 
 
+UNSUPPORTED_MSG = (
+    "Bu oyun sürümü Türkçe yamayı desteklemiyor.\n"
+    "Oyun, yamanın kurulduğu katalog önbelleğini (AppData\\LocalLow) artık kullanmıyor.\n"
+    "Oyun dosyalarını değiştirmek Easy Anti-Cheat yüzünden ban riski taşıdığı için kurulum yapılmadı.\n"
+    "Yeni bir yama sürümü çıkınca tekrar deneyin."
+)
+
+
+class UnsupportedGameVersion(SystemExit):
+    """The game build no longer loads its content catalog from the cache this patch uses."""
+
+
+def supports_cache(game: Path) -> bool:
+    """True if the game still reads a cached content catalog (Addressables cache/remote hash entries)."""
+    settings = json.loads((game / AA_REL / "settings.json").read_text(encoding="utf-8"))
+    keys = {l["m_Keys"][0] for l in settings["m_CatalogLocations"]}
+    return {"AddressablesMainContentCatalogCacheHash", "AddressablesMainContentCatalogRemoteHash"} <= keys
+
+
 def current_catalog(game: Path):
     """Return (cache catalog base name, hash text) for the installed game build."""
     aa = game / AA_REL
     settings = json.loads((aa / "settings.json").read_text(encoding="utf-8"))
     loc = {l["m_Keys"][0]: l["m_InternalId"] for l in settings["m_CatalogLocations"]}
+    if "AddressablesMainContentCatalogCacheHash" not in loc or "AddressablesMainContentCatalogRemoteHash" not in loc:
+        raise UnsupportedGameVersion(UNSUPPORTED_MSG)
     cache_hash_id = loc["AddressablesMainContentCatalogCacheHash"]
     remote_hash_id = loc["AddressablesMainContentCatalogRemoteHash"]
     base = cache_hash_id.rsplit("/", 1)[1][:-len(".hash")]                       # catalog_2026.11.17...

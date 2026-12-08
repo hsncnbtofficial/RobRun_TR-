@@ -2,6 +2,8 @@
 
 **ROB RUN** için açık kaynak, ücretsiz **Türkçe yama**: oyunun tamamını Türkçeye çevirir, oyunun fontlarına Türkçe harfleri ekler ve yanında bir **suç rehberi** sunar.
 
+> ⚠️ **Güncel durum (8 Aralık 2026):** Oyunun bu tarihli güncellemesi, yamanın kurulduğu katalog önbelleğini (`AppData\LocalLow`) devre dışı bıraktı. Oyun dosyalarını değiştirmek Easy Anti-Cheat yüzünden ban riski taşıdığı için yama **şu an kurulamıyor**; program bunu açıkça bildirir ve hiçbir dosyaya dokunmaz. Çeviri dosyası (`data/strings_tr.json`) güncel ve tamdır. Rehber, Durumum ve Soygun Hedefleri sekmeleri çalışmaya devam eder.
+
 > Resmî değildir. Kefir veya ROB RUN geliştiricileriyle bir bağı yoktur. Oyunun metinleri, fontları ve diğer içerikleri sahiplerine aittir; bu depo oyun dosyası **içermez**, yamayı her oyuncunun kendi oyunundan bilgisayarında üretir.
 
 ## Özellikler
